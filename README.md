@@ -26,7 +26,7 @@ Use Python 3.10 or newer (tested with Python 3.13.5). Git is required for versio
 
 Open a terminal inside the project folder and create a virtual environment.
 
-**Windows (PowerShell)**
+### Windows (PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -36,7 +36,7 @@ python -m pip install -r requirements.txt
 
 If PowerShell blocks activation, use the environment's interpreter directly, for example `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` and `.\.venv\Scripts\python.exe task1_nlp_cleaner.py`.
 
-**macOS/Linux**
+### macOS/Linux
 
 ```bash
 python3 -m venv .venv
@@ -72,7 +72,7 @@ Top 5 keywords:
 
 When keyword frequencies tie, alphabetical order is used for a reproducible top five. The source JSON is not modified.
 
-**Optional bonus: Porter stemming**
+### Optional bonus: Porter stemming
 
 ```bash
 python task1_nlp_cleaner.py --stem --output data/cleaned_tickets_stemmed.json
@@ -102,7 +102,14 @@ On a network, HTTP or response-format failure, the script logs the problem and r
 python -m unittest discover -s tests -v
 ```
 
-The tests use Python's built-in `unittest` and `unittest.mock`. They cover ticket cleaning, duplicates, tokenisation, stemming, statistics, output files, a successful API response and multiple failure scenarios. They do not need internet access.
+The tests use Python's built-in `unittest` and `unittest.mock`. They cover ticket cleaning, duplicates, tokenisation, stemming, statistics, output files, a successful API response and multiple failure scenarios. They do not need internet access. The suite contains nine NLP tests and seven API tests.
+
+To run each group separately:
+
+```bash
+python -m unittest discover -s tests -p "test_task1.py" -v
+python -m unittest discover -s tests -p "test_task2.py" -v
+```
 
 ## 5. Part 3 — Written responses
 
@@ -114,10 +121,32 @@ See [ANSWERS.md](ANSWERS.md) for the HR system prompt and user template, discuss
 - Cleaning preserves the original ticket metadata and readable query; punctuation is removed only for the tokens. HTML tags are replaced with boundaries so adjacent words are not accidentally merged.
 - Hyphenated words become separate tokens. The stop-word list is deliberately small and retains negation such as `cannot` and `not`, which matters for troubleshooting.
 - Keyword frequencies count all token occurrences, not just the number of documents containing a word. Stemming is optional because it can make displayed keywords less readable.
-- The API is expected to return at least five valid posts. Unexpected response shapes trigger the same fallback as a failed request rather than returning incomplete or misleading data.
+- The API is expected to return a list of at least five posts, and the first five must contain valid fields. Unexpected response shapes trigger the same fallback as a failed request rather than returning incomplete or misleading data.
 - The mock documents demonstrate continuity of the pipeline; they should not be indexed as real company policies in a production RAG system.
-- The development environment could not resolve the public API hostname. Tests ran using the listed versions of requests and NLTK already installed in the environment, rather than a fresh online installation. The success path was tested using mocked HTTP responses and the fallback was exercised through a real failed request. A fresh dependency installation and a successful live request should be verified on an internet-connected machine before submission. All 16 automated tests passed.
+- During initial development, the environment could not resolve the public API hostname. Automated tests used the installed dependencies and mocked responses, and a real failed request exercised the fallback. Live connectivity and dependency availability were subsequently verified on Windows (see Local verification below).
+
+## Local verification
+
+The original implementation was tested in a Windows PowerShell virtual environment on 26 November 2026.
+
+| Check | Observed result |
+| --- | --- |
+| Required dependencies | Available in the virtual environment |
+| Default NLP processing | 9 original tickets, 3 removed, 6 valid |
+| Optional Porter stemming | Completed; separate JSON output generated |
+| Live API request | 5 formatted documents (IDs 1–5) |
+| Intentional HTTP 404 | 2 clearly labelled fallback documents |
+| Automated tests | 16 passed (9 NLP, 7 API) |
+
+These results record the local run on that date. To verify the current revision, repeat the commands above and run the full test suite. Live API results depend on network and server availability.
+
+## Limitations and possible improvements
+
+- The ticket cleaner assumes the supplied record schema, including ticket IDs and categories. More comprehensive input validation would be useful for production data.
+- The simple tokenizer and stop-word list are designed for basic English keyword analysis, not semantic search or full linguistic understanding.
+- The API client handles failures with a fallback rather than retries. A production client could use bounded retries with backoff for transient errors.
+- The scripts are independent building blocks for data preparation. Embeddings, vector retrieval, LLM generation and production authorization are discussed in the written responses, not implemented here.
 
 ## Development assistance
 
-AI assistance was used to draft and test this reference implementation and explain the design decisions. The candidate should review, run and adapt the code, and be prepared to explain the final submission in the interview.
+AI assistance was used to draft and test the implementation, explain design decisions and improve documentation. I ran the scripts and automated tests locally, reviewed the results and updated the code comments for readability. I am responsible for the submitted code and am preparing to explain and demonstrate its behaviour independently.
