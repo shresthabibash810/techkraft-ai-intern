@@ -1,0 +1,17 @@
+# Local environment and secrets
+.venv/
+venv/
+.env
+.env.*
+
+# Python cache and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+
+# Optional generated output
+data/cleaned_tickets_stemmed.json
